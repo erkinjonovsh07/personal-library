@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f3"><meta name="description" content="Ваша личная библиотека в Telegram">
+  <title>Personal Library</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><div><div class="eyebrow">YOUR PRIVATE SPACE</div><div class="brand">folio<span>.</span></div></div><button class="avatar" id="profileBtn" aria-label="Профиль">PL</button></header>
+    <main id="mainContent">
+      <section class="view active" id="view-home">
+        <div class="welcome-row"><div><div class="muted small" id="todayLabel">ВАША КОЛЛЕКЦИЯ</div><h1>Добро пожаловать<span class="period">.</span></h1><p class="muted">Каждая книга — отдельный мир.</p></div></div>
+        <div class="hero-card"><div><div class="hero-kicker">ВАША БИБЛИОТЕКА</div><div class="hero-number" id="totalBooks">0</div><div class="hero-caption">книг в коллекции</div><div class="hero-foot"><span id="readCount">0 прочитано</span><span class="hero-dot">·</span><span id="readingCount">0 читаю</span></div></div><div class="hero-art"><div class="art-book b1"></div><div class="art-book b2"></div><div class="art-book b3"></div><div class="art-book b4"></div><div class="art-book b5"></div></div></div>
+        <div class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT</div><h2>Продолжить чтение</h2></div><button class="text-button" data-nav="reading">Все книги</button></div>
+        <div id="continueList" class="horizontal-list empty-inline"><div class="empty-mini">Здесь появятся книги, которые вы читаете.</div></div>
+        <div class="section-heading"><div><div class="eyebrow">RECENTLY ADDED</div><h2>Недавно добавлены</h2></div><button class="text-button" data-nav="library">Все</button></div>
+        <div id="recentGrid" class="book-grid"></div>
+        <button class="wide-add" id="homeAdd"><span class="plus-circle">＋</span><span><b>Добавить книгу</b><small>PDF, EPUB или бумажную книгу</small></span><span class="arrow">↗</span></button>
+      </section>
+      <section class="view" id="view-library"><div class="page-title"><div class="eyebrow">YOUR COLLECTION</div><h1>Мои книги<span class="period">.</span></h1><p class="muted">Всё, что вы хотите сохранить.</p></div>
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Название или автор" autocomplete="off"><button id="clearSearch" class="clear-search">×</button></div>
+        <div class="filter-row" id="filters"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="reading">Читаю</button><button class="filter" data-filter="want">Хочу прочитать</button><button class="filter" data-filter="read">Прочитано</button></div>
+        <div class="library-toolbar"><span id="libraryCount" class="muted small">0 книг</span><select id="sortSelect" aria-label="Сортировка"><option value="recent">Сначала новые</option><option value="title">По названию</option><option value="author">По автору</option><option value="progress">По прогрессу</option></select></div>
+        <div id="libraryGrid" class="book-grid"></div><button class="fab" id="libraryAdd" aria-label="Добавить книгу">＋</button>
+      </section>
+      <section class="view" id="view-reading"><div class="page-title"><div class="eyebrow">READING NOW</div><h1>Читаю<span class="period">.</span></h1><p class="muted">Ваш путь продолжается.</p></div><div id="readingGrid" class="book-grid"></div><div class="subsection-title">Хочу прочитать</div><div id="wantGrid" class="book-grid"></div></section>
+      <section class="view" id="view-stats"><div class="page-title"><div class="eyebrow">YOUR READING JOURNEY</div><h1>Статистика<span class="period">.</span></h1><p class="muted">Маленькие шаги складываются в большое.</p></div>
+        <div class="stats-feature"><div class="eyebrow">ЦЕЛЬ НА ЭТОТ ГОД</div><div class="goal-line"><strong id="goalDone">0</strong><span>/ <span id="goalTotal">12</span> книг</span><button id="editGoal" class="goal-edit">Изменить</button></div><div class="progress-track"><i id="goalBar"></i></div><div class="muted tiny" id="goalHint">Каждая прочитанная книга приближает к цели.</div></div>
+        <div class="stats-grid"><div class="stat-card"><span class="stat-icon">▤</span><strong id="statBooks">0</strong><small>прочитано книг</small></div><div class="stat-card"><span class="stat-icon">▥</span><strong id="statPages">0</strong><small>страниц пройдено*</small></div><div class="stat-card"><span class="stat-icon">◷</span><strong id="statTime">0 мин</strong><small>время чтения</small></div><div class="stat-card"><span class="stat-icon">✦</span><strong id="statStreak">0</strong><small>дней серии</small></div></div><p class="footnote">*Страницы рассчитываются по сохранённому прогрессу. Для EPUB показатель ориентировочный.</p>
+        <div class="section-heading"><div><div class="eyebrow">ACTIVITY</div><h2>Последние 4 недели</h2></div></div><div class="activity-card" id="activityChart"></div>
+      </section>
+      <section class="view" id="view-profile"><div class="page-title"><div class="eyebrow">PREFERENCES</div><h1>Настройки<span class="period">.</span></h1><p class="muted">Ваша библиотека — ваши правила.</p></div>
+        <div class="profile-card"><div class="profile-avatar" id="profileAvatar">PL</div><div><b id="profileName">Читатель</b><small id="profileHandle">Личная библиотека</small></div><span class="local-pill">LOCAL</span></div>
+        <div class="settings-group"><div class="settings-label">ЧТЕНИЕ</div><button class="setting-row" id="themeToggle"><span class="setting-icon">◐</span><span><b>Тема читалки</b><small>Светлая, сепия или тёмная</small></span><strong id="themeValue">Светлая</strong></button><button class="setting-row" id="fontToggle"><span class="setting-icon">Aa</span><span><b>Размер текста</b><small>Для EPUB</small></span><strong id="fontValue">100%</strong></button></div>
+        <div class="settings-group"><div class="settings-label">ДАННЫЕ И ХРАНЕНИЕ</div><button class="setting-row" id="backupBtn"><span class="setting-icon">↓</span><span><b>Резервная копия</b><small>Экспорт книг и прогресса в ZIP</small></span><span class="row-arrow">↗</span></button><button class="setting-row" id="restoreBtn"><span class="setting-icon">↑</span><span><b>Восстановить библиотеку</b><small>Импорт ZIP-архива</small></span><span class="row-arrow">↗</span></button><button class="setting-row" id="storageBtn"><span class="setting-icon">▣</span><span><b>Использование памяти</b><small>Место, занятое файлами</small></span><strong id="storageValue">—</strong></button></div>
+        <div class="settings-group"><div class="settings-label">ПРИЛОЖЕНИЕ</div><div class="about-row"><b>folio. <span>Personal Library</span></b><small>Версия 1.0.0 · Ваши файлы остаются на устройстве.</small></div></div><button class="danger-link" id="clearAllBtn">Удалить все данные библиотеки</button>
+      </section>
+    </main>
+    <nav class="bottom-nav" id="bottomNav"><button class="nav-item active" data-nav="home"><span class="nav-symbol">⌂</span><small>Главная</small></button><button class="nav-item" data-nav="library"><span class="nav-symbol">▤</span><small>Книги</small></button><button class="nav-item add-nav" id="navAdd"><span class="nav-add">＋</span><small>Добавить</small></button><button class="nav-item" data-nav="reading"><span class="nav-symbol">◫</span><small>Читаю</small></button><button class="nav-item" data-nav="stats"><span class="nav-symbol">▥</span><small>Итоги</small></button></nav>
+  </div>
+  <input type="file" id="bookFileInput" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden multiple><input type="file" id="restoreInput" accept=".zip" hidden>
+  <div class="modal-backdrop" id="bookModal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">ADD TO YOUR LIBRARY</div><h2 id="modalTitle">Новая книга</h2></div><button class="icon-button" data-close="bookModal">×</button></div><div class="cover-upload" id="coverUpload"><div class="cover-placeholder">＋<small>Добавить обложку</small></div><img id="coverPreview" hidden></div><div class="form-grid"><label>Название книги<input id="bookTitle" placeholder="Например, Большие надежды" required></label><label>Автор<input id="bookAuthor" placeholder="Имя автора"></label><div class="form-two"><label>Формат<select id="bookFormat"><option value="paper">Бумажная</option><option value="pdf">PDF</option><option value="epub">EPUB</option></select></label><label>Статус<select id="bookStatus"><option value="want">Хочу прочитать</option><option value="reading">Читаю</option><option value="read">Прочитано</option></select></label></div><div class="form-two"><label>Жанр<input id="bookGenre" placeholder="Роман, история..."></label><label>Страниц<input id="bookPages" type="number" min="1" placeholder="Авто"></label></div><label>Заметка<textarea id="bookDescription" rows="2" placeholder="Коротко о книге или ваши мысли"></textarea></label></div><div class="modal-actions"><button class="secondary-button" data-close="bookModal">Отмена</button><button class="primary-button" id="saveBook">Сохранить книгу</button></div></div></div>
+  <div class="modal-backdrop" id="detailModal"><div class="modal detail-modal"><button class="icon-button detail-close" data-close="detailModal">×</button><div id="detailContent"></div></div></div>
+  <div class="reader" id="reader"><header class="reader-header"><button class="icon-button" id="closeReader">‹</button><div class="reader-book-title" id="readerTitle">Книга</div><button class="icon-button" id="readerOptions">Aa</button></header><div class="reader-tools" id="readerTools"><button data-reader-theme="light">Светлая</button><button data-reader-theme="sepia">Сепия</button><button data-reader-theme="dark">Тёмная</button><button id="readerBookmark">☆ Закладка</button></div><div class="reader-body" id="readerBody"><div id="pdfViewer" class="pdf-viewer"></div><div id="epubViewer" class="epub-viewer"></div></div><footer class="reader-footer"><span id="readerPosition">Откройте книгу</span><div class="reader-progress"><i id="readerProgress"></i></div><button id="readerContents">Содержание</button></footer></div>
+  <div class="toast" id="toast"></div><div class="loading-overlay" id="loading"><div class="spinner"></div><span id="loadingText">Подготавливаем книгу…</span></div>
+  <script src="/app.js"></script>
+</body></html>
